@@ -1,7 +1,7 @@
 """Pareto-Rucksack – die ganze Front und was die Gewichtssumme verpasst - interaktive Konzept-Demo
 Sebastian Hanisch - Operations Research und Machine Learning
 
-Biobjektiver 0/1-Rucksack (erfundene Daten): die Pareto-DP (Nemhauser und Ullmann) liefert die ganze Front, die Demo misst ihre Größe und den Anteil der Punkte,
+Biobjektiver 0/1-Rucksack (erfundene Daten): die Pareto-DP (nach Nemhauser und Ullmann, hier mit zwei Zielen) liefert die ganze Front, die Demo misst ihre Größe und den Anteil der Punkte,
 den keine Gewichtung der Ziele findet. Aufbau nach DEMO-PLAYBOOK §2; Zahlen aus der Rechnung oder aus `prd_frozen.json` (`tools/prd_make_tables.py`).
 
 Lauffähig mit: streamlit run app.py
@@ -236,7 +236,7 @@ st.markdown("---")
 st.subheader("🔬 Experiment 2: Was findet die Gewichtssumme?")
 st.markdown(
     "Die **Gewichtssumme** maximiert λ·Erlös + (1 − λ)·Pünktlichkeit über alle Auswahlen. Ein **Aufruf** ist ein solches Maximum; bei Gleichstand gewinnt der Punkt mit dem größten Erlös. "
-    "Die **dichotomische Suche** (Aneja und Nair 1979, aus der Literatur nur aus dem Gedächtnis, nicht am Original geprüft) ruft zuerst die beiden Enden auf und dann je Strecke zwischen zwei gefundenen Punkten "
+    "Die **dichotomische Suche** (Schema nach Aneja und Nair 1979, hier nach der Darstellung bei Przybylski u. a., arXiv 1911.08937) ruft zuerst die beiden Enden auf und dann je Strecke zwischen zwei gefundenen Punkten "
     "mit der Normalen der Strecke. Sie liefert so die **Ecken** der Hülle; ein Punkt im Inneren einer Kante wird bei dieser Regel nie geliefert. Wer mit derselben Regel einzelne Gewichte probiert, sieht unten, welcher Punkt zu welchem λ gehört."
 )
 lam = st.slider("Gewicht λ auf den Erlös (in Prozent; auf die Pünktlichkeit entfällt der Rest)", 1, 99, 50, key="lam_slider")

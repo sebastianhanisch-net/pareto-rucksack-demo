@@ -4,7 +4,7 @@
 
 Stück der Linie **mehrziel** in der „Konzepte“-Reihe der Website „Sebastian Hanisch – Operations Research und Machine Learning“. Das Repo gehört zu `github.com/sebastianhanisch-net/pareto-rucksack-demo`.
 Aufgabe: ein **biobjektiver 0/1-Rucksack** (Sendungen mit Ladevolumen in einen Laderaum, Ziele Erlös und Pünktlichkeitsgewinn, beide maximiert, alle Daten erfunden, Anwendungsbeispiel, keine Beratung).
-Die **Pareto-DP** (Nemhauser und Ullmann) liefert die ganze Front exakt; die Demo misst, **wie viele Punkte die Front hat** und **wie viele davon keine Gewichtung der beiden Ziele findet** („nicht unterstützt“).
+Die **Pareto-DP** (nach Nemhauser und Ullmann, hier mit zwei Zielen) liefert die ganze Front exakt; die Demo misst, **wie viele Punkte die Front hat** und **wie viele davon keine Gewichtung der beiden Ziele findet** („nicht unterstützt“).
 Verwandte, bereits veröffentlichte Demos: `zwei-kriterien-demo` (Zuordnung, zwei Kriterien), [`multicriteria-demo`](https://github.com/sebastian-hanisch/multicriteria-demo) (kürzeste Wege mit zwei Zielen),
 [`fptas-rucksack-demo`](https://github.com/sebastian-hanisch/fptas-rucksack-demo) (einkriterieller Rucksack), [`pareto-dominanz-demo`](https://github.com/sebastian-hanisch/pareto-dominanz-demo) (Front einer gegebenen Menge),
 [`dominanz-labels-demo`](https://github.com/sebastian-hanisch/dominanz-labels-demo) („Dominanz“ als Streichregel für Teilwege).
@@ -44,7 +44,7 @@ Die Formeln stehen im Expander „📐 Mathematische Formulierung“ der App. Zu
 
 * **Pareto-DP in zwei Fassungen:** die schnelle (Dominanz innerhalb gleichen Gewichts, numpy) für alle n, die Lehrbuch-Fassung (Dominanz über Gewicht, Erlös und Pünktlichkeit) für die Listenansicht bis n = 12. Beide liefern dieselbe Front; Wahrheit ist die Aufzählung aller Teilmengen (n ≤ 20).
 * **Klassifikation** mit ganzzahligen Kreuzprodukten (kein Gleitkomma); der Gewichtsbereich eines Punktes in Brüchen.
-* **Dichotomische Gewichtssumme** (Aneja und Nair 1979; aus dem Gedächtnis zitiert, nicht am Original geprüft) mit der Gleichstandsregel „größtes p1“: sie findet nur Ecken, nie einen Kantenpunkt. Aufrufe: 2E − 1 bei E ≥ 2 Ecken, 2 bei E = 1 (eigene Herleitung, in jeder eingefrorenen Instanz geprüft).
+* **Dichotomische Gewichtssumme** (Schema nach Aneja und Nair 1979, hier nach der Darstellung bei Przybylski, Klamroth und Lacour, arXiv 1911.08937) mit der Gleichstandsregel „größtes p1“: sie findet nur Ecken, nie einen Kantenpunkt. Aufrufe: 2E − 1 bei E ≥ 2 Ecken, 2 bei E = 1 (eigene Herleitung, in jeder eingefrorenen Instanz geprüft).
 * **ε-Constraint** (`scipy.optimize.milp`, HiGHS, `mip_rel_gap = 0`) nur als Orakel in den Tests; jeder Wert wird gegen die Aufzählung geprüft, „Status 0“ gilt nicht als Beweis.
 * **Eingefrorene Messreihen** (`prd_frozen.json`, Erzeuger `tools/prd_make_tables.py`, Vergleich mit `--check`): Zufallsfamilien 100 Instanzen je Zelle (Zufalls-Seeds 0 bis 99), Kontrollblock 1 000 bis 1 099 (n ≤ 50), Gleichstände 3 000 bis 3 099 (n = 16 und 20), konstruierte Familie.
 * **Zähleinheiten** werden nie gemischt: Frontpunkte (Vektoren), Aufrufe der Gewichtssumme, Länge von DP-Listen (Zustände), Teilmengen (Lösungen), Instanzen. „Mittel je Instanz“ und „gepoolt“ (Summe durch Summe) sind verschiedene Zahlen und stehen getrennt.
@@ -65,7 +65,7 @@ Alle Zahlen: 100 Instanzen je Zelle (Zufalls-Seeds 0 bis 99), Mittel über die I
 | Stimmt „Aufrufe der dichotomischen Suche = 2E − 1“ (E = 1: 2)? | **9 600** von 9 600 eingefrorenen Instanzen (5 400 und 4 200), keine Ausnahme | `test_dichotomic_call_formula` |
 | Handbeispiel H1 | 5 Frontpunkte, 3 Ecken, **2** nicht unterstützt ((7, 14) und (14, 7)), 5 Aufrufe; im Stetigen wird (7, 14) von (7; 14,2) dominiert | `test_handbeispiel`, `tests/test_algorithm.py` |
 | Konstruierte Familie, ungestört | n = 16: **12 870** Punkte, 2 Ecken, **0** nicht unterstützt; n = 22: **705 432** Punkte | `test_construction` |
-| … gestört (D = 3, 5 Störungen) | Anteil nicht unterstützt **0,917** bei n = 8, **0,998** bei n = 16 (je 5 Störungen; bei n = 8 ist die dritte Stelle nicht stabil, mit 200 statt 5 Störungen liegt der Mittelwert nur knapp über 0,9) | `test_construction` |
+| … gestört (D = 3, 5 Störungen) | Anteil nicht unterstützt **0,917** bei n = 8, **0,998** bei n = 16 (je 5 Störungen; bei n = 8 ist schon die zweite Stelle nicht stabil: mit 200 statt 5 Störungen liegt der Mittelwert bei 0,902) | `test_construction` |
 | … gegenläufig R = 100, n = 16 zum Vergleich | **24,2** Punkte, Anteil nicht unterstützt **0,72** | `test_construction` |
 | Gleichstände (Lösungen je Vektor, Zähleinheit Teilmengen gegen Vektoren) | gegenläufig R = 10, n = 20: **0,33** der Frontvektoren mit mehr als einer Lösung, **1,63** Lösungen je Vektor, in **92** von 100 Instanzen mindestens ein Gleichstand | `test_ties` |
 | … ohne großen Effekt | gegenläufig R = 100, n = 20: 0,01 und 1,01, in 20 von 100 Instanzen; unkorreliert R = 100: n = 16 in 0 von 100, n = 20 in **4** von 100 Instanzen; gleichläufig R = 100: in 0 von 100 | `test_ties` |
@@ -78,12 +78,12 @@ In der konstruierten Familie ist die Front sehr groß und **trotzdem** voll unte
 
 ## Ehrliche Grenzen
 
-* **Nur diese Familien.** Gewichte U{1..20} unabhängig von den Zielen, Kapazität die halbe Summe, R = 10 oder 100, n bis 100. Nicht gemessen: Gewichte, die mit den Zielen zusammenhängen (stark korrelierte Instanzen der Literatur), andere Kapazitätsquoten, R = 1 000, n über 100. Aus den Zahlen folgt kein Wachstumsgesetz (keine Anpassungskurve).
+* **Nur diese Familien.** Gewichte U{1..20} unabhängig von den Zielen, Kapazität die halbe Summe, R = 10 oder 100, n bis 100. Nicht gemessen: Gewichte, die mit den Zielen zusammenhängen (stark korrelierte Instanzen), andere Kapazitätsquoten, R = 1 000, n über 100. Aus den Zahlen folgt kein Wachstumsgesetz (keine Anpassungskurve).
 * **Stichprobe.** 100 Instanzen je Zelle; die Zahlen sind exakt, gelten aber für diese Instanzen. Der Test lässt beim Kontrollblock für die Mittel der Frontgröße höchstens fünf Standardfehler Abweichung zum Hauptblock zu; gemessen liegen die Abweichungen darunter. Die Spalte der Instanzen ohne nicht unterstützten Punkt bei n = 8 ist ein Anteil aus 100 Instanzen; sein Standardfehler beträgt höchstens fünf Prozentpunkte.
 * **Gleichstandsregel.** Mit „größtes p1“ liefert die dichotomische Suche nur Ecken. Wer Kantenpunkte als „gefunden“ zählt (optimistische Zählung), kommt auf andere Zahlen gefundener Punkte; beide Zählungen sind richtig, sie zählen verschieden.
-* **Stetig gegen ganzzahlig:** Bei linearen Problemen findet die Gewichtssumme im Stetigen die ganze Front; schon bei konvexen nichtlinearen Problemen kann sie Punkte der Front verfehlen, sogar Endpunkte (Könen und Stiglmayr 2025, Beispiel 2.10; aus der Literatur, Teile gelesen).
-* **Literatur.** Nemhauser und Ullmann (1969) und Aneja und Nair (1979): aus dem Gedächtnis, nicht am Original geprüft. Geglättete Analyse (Beier und Vöcking 2004, Brunsch und Röglin, Röglin 2020): nur Zusammenfassungen gelesen; ihre Schranken gelten im Erwartungswert für zufällig gestörte Zahlen und sind hier **nicht** gemessen und kein Befund über diese Familien.
-  „Ecke“ entspricht „extrem unterstützt“ (extreme supported, bei Könen und Stiglmayr definiert); „unterstützt, auf Kante“ (unterstützt, nicht extrem) ist hier eine eigene Ableitung, die Zuordnung ist **am Original nicht wörtlich geprüft**.
+* **Stetig gegen ganzzahlig:** Bei linearen Problemen findet die Gewichtssumme im Stetigen mit echt positiven Gewichten die ganze Front (Isermann 1974, zitiert nach Könen und Stiglmayr, arXiv 2501.13842, Satz 1.8); schon bei konvexen nichtlinearen Problemen kann sie mit echt positiven Gewichten Punkte der Front verfehlen, sogar Endpunkte (dort Beispiel 2.10).
+* **Literatur.** Die Pareto-DP stammt von Nemhauser und Ullmann (1969), die dichotomische Gewichtssumme von Aneja und Nair (1979); die Originale sind nicht gelesen, beschrieben sind die Verfahren nach Röglin (2020, arXiv 2010.11064) und Przybylski u. a. (arXiv 1911.08937). Die Schranken der geglätteten Analyse (Überblick bei Röglin) gelten im Erwartungswert für zufällig gestörte Zahlen; sie sind hier **nicht** gemessen und kein Befund über diese Familien.
+  „Ecke“ entspricht „extrem unterstützt“ (extreme supported, bei Könen und Stiglmayr definiert), „unterstützt, auf Kante“ dem „non-extremal supported“ bei Przybylski u. a.
 * **Rechenzeit.** Die Demo testet keine Zeit. Zur Orientierung, einmal auf dem Entwicklungsrechner gemessen, nicht getestet: die schnelle DP braucht für eine gegenläufige Instanz mit R = 100 bei n = 50 rund 0,08 Sekunden, bei n = 100 rund 1,6 Sekunden. Die Cloud ist nicht gemessen.
 
 ## Verifikation

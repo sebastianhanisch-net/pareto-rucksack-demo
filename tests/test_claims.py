@@ -117,6 +117,10 @@ def test_construction():
     d8, d16 = ev.frozen_construct(8, True), ev.frozen_construct(16, True)
     assert (ev.comma(d8["share_mean"], 3), ev.comma(d16["share_mean"], 3)) == ("0,917", "0,998") and d8["runs"] == 5
     has(README, "**0,917** bei n = 8, **0,998** bei n = 16")
+    # n = 8 mit 200 statt 5 Störungen (live gerechnet): schon die zweite Nachkommastelle ändert sich
+    rows = [ev.construct_row(8, C.CONSTRUCT_D, s) for s in range(200)]
+    assert ev.comma(float(np.mean([(f - e - k) / f for f, e, k in rows])), 3) == "0,902"
+    has(README, "mit 200 statt 5 Störungen liegt der Mittelwert bei 0,902")
     g = cell("gegenläufig", 100, 16)
     assert (ev.comma(g["mean"], 1), ev.comma(g["share_mean"])) == ("24,2", "0,72")
     has(README, "**24,2** Punkte, Anteil nicht unterstützt **0,72**")
